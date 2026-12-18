@@ -23,7 +23,8 @@ import { useThemeColors } from '@/hooks/use-theme-colors';
 import type { SessionInput } from '@/types/fitness';
 import { formatDate } from '@/utils/date';
 import { newId } from '@/utils/id';
-import { buildLiveExercises, parseDecimal, type LiveExercise, type LiveSet } from '@/utils/session';
+import { buildLiveExercises, parseDecimal, step, type LiveExercise, type LiveSet } from '@/utils/session';
+import { useWorkoutLiveActivity } from '@/live-activity/use-workout-live-activity';
 import { radius, spacing } from '@/theme/colors';
 
 function formatElapsed(ms: number): string {
@@ -70,6 +71,16 @@ export default function WorkoutSessionScreen() {
     void Haptics.impactAsync(set.done ? Haptics.ImpactFeedbackStyle.Light : Haptics.ImpactFeedbackStyle.Medium);
     updateSet(exerciseId, set.key, { done: !set.done });
   };
+
+  useWorkoutLiveActivity({
+    workoutName: workout?.name ?? '',
+    startedAt,
+    exercises,
+    onAction: (target, { exercise, set }) => {
+      if (target === 'set-done') return updateSet(exercise.exerciseId, set.key, { done: true });
+      updateSet(exercise.exerciseId, set.key, { reps: step(set.reps, target === 'reps-plus' ? 1 : -1) });
+    },
+  });
 
   const addSet = (exerciseId: string) => {
     setTouched(true);
@@ -259,13 +270,26 @@ export default function WorkoutSessionScreen() {
                 </View>
               ))}
 
-              <Pressable
-                onPress={() => addSet(ex.exerciseId)}
-                accessibilityRole="button"
-                accessibilityLabel={`${ex.name}: Satz hinzufügen`}
-                style={styles.addSet}>
-                <Text style={{ color: colors.primary, fontWeight: '600' }}>+ Satz</Text>
-              </Pressable>
+              <View style={styles.setActions}>
+                <Pressable
+                  onPress={() => addSet(ex.exerciseId)}
+                  hitSlop={8}
+                  accessibilityRole="button"
+                  accessibilityLabel={`${ex.name}: Satz hinzufügen`}
+                  style={styles.setAction}>
+                  <Text style={{ color: colors.primary, fontWeight: '600' }}>+ Satz</Text>
+                </Pressable>
+                {ex.sets.length > 0 ? (
+                  <Pressable
+                    onPress={() => removeSet(ex.exerciseId, ex.sets[ex.sets.length - 1].key)}
+                    hitSlop={8}
+                    accessibilityRole="button"
+                    accessibilityLabel={`${ex.name}: letzten Satz entfernen`}
+                    style={styles.setAction}>
+                    <Text style={{ color: colors.textMuted, fontWeight: '600' }}>− Satz</Text>
+                  </Pressable>
+                ) : null}
+              </View>
             </Card>
           ))}
         </ScrollView>
@@ -291,5 +315,6 @@ const styles = StyleSheet.create({
   setRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, paddingVertical: 4 },
   index: { fontSize: 16, fontWeight: '600' },
   check: { width: 44, height: 44, borderRadius: radius.sm, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
-  addSet: { alignSelf: 'flex-start', paddingVertical: spacing.xs },
+  setActions: { flexDirection: 'row', gap: spacing.lg },
+  setAction: { paddingVertical: spacing.xs },
 });
