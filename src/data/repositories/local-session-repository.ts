@@ -1,5 +1,6 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
+import { sessionDurationMin, withSessionExerciseIds } from '@/data/repositories/materialize';
 import type { SessionRepository } from '@/data/repositories/types';
 import type { SessionInput, WorkoutSession } from '@/types/fitness';
 import { newId } from '@/utils/id';
@@ -24,7 +25,6 @@ export class LocalSessionRepository implements SessionRepository {
   async create(input: SessionInput): Promise<WorkoutSession> {
     const all = await this.readAll();
     const now = new Date().toISOString();
-    const durationMs = new Date(input.finishedAt).getTime() - new Date(input.startedAt).getTime();
     const session: WorkoutSession = {
       id: newId(),
       createdAt: now,
@@ -33,14 +33,8 @@ export class LocalSessionRepository implements SessionRepository {
       workoutName: input.workoutName,
       startedAt: input.startedAt,
       finishedAt: input.finishedAt,
-      durationMin: Math.max(1, Math.round(durationMs / 60000)),
-      exercises: input.exercises.map((ex) => ({
-        id: newId(),
-        exerciseId: ex.exerciseId,
-        name: ex.name,
-        muscleGroup: ex.muscleGroup,
-        sets: ex.sets.map((s) => ({ id: newId(), reps: s.reps, weightKg: s.weightKg })),
-      })),
+      durationMin: sessionDurationMin(input),
+      exercises: withSessionExerciseIds(input.exercises),
     };
     await this.writeAll([...all, session]);
     return session;

@@ -6,6 +6,8 @@ import type { Workout, WorkoutInput } from '@/types/fitness';
 interface WorkoutsContextValue {
   workouts: Workout[];
   isLoading: boolean;
+  error: Error | null;
+  reload: () => void;
   getById: (id: string) => Workout | undefined;
   create: (input: WorkoutInput) => Promise<Workout>;
   update: (id: string, input: WorkoutInput) => Promise<Workout>;
@@ -17,13 +19,29 @@ const WorkoutsContext = createContext<WorkoutsContextValue | null>(null);
 export function WorkoutsProvider({ children }: PropsWithChildren) {
   const [workouts, setWorkouts] = useState<Workout[]>([]);
   const [isLoading, setIsLoading] = useState(true);
+  const [error, setError] = useState<Error | null>(null);
+
+  const load = useCallback(
+    () =>
+      workoutRepository
+        .list()
+        .then((result) => {
+          setWorkouts(result);
+          setError(null);
+        })
+        .catch((e: unknown) => setError(e instanceof Error ? e : new Error(String(e))))
+        .finally(() => setIsLoading(false)),
+    [],
+  );
 
   useEffect(() => {
-    workoutRepository
-      .list()
-      .then(setWorkouts)
-      .finally(() => setIsLoading(false));
-  }, []);
+    void load();
+  }, [load]);
+
+  const reload = useCallback(() => {
+    setIsLoading(true);
+    void load();
+  }, [load]);
 
   const getById = useCallback((id: string) => workouts.find((w) => w.id === id), [workouts]);
 
@@ -45,8 +63,8 @@ export function WorkoutsProvider({ children }: PropsWithChildren) {
   }, []);
 
   const value = useMemo(
-    () => ({ workouts, isLoading, getById, create, update, remove }),
-    [workouts, isLoading, getById, create, update, remove],
+    () => ({ workouts, isLoading, error, reload, getById, create, update, remove }),
+    [workouts, isLoading, error, reload, getById, create, update, remove],
   );
 
   return <WorkoutsContext.Provider value={value}>{children}</WorkoutsContext.Provider>;

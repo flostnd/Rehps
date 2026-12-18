@@ -2,6 +2,7 @@ import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useColorScheme } from 'react-native';
 
+import { ConnectionError } from '@/components/connection-error';
 import { PersonalDataProvider, usePersonalData } from '@/context/personal-data';
 import { SessionsProvider, useSessions } from '@/context/sessions';
 import { useWorkouts, WorkoutsProvider } from '@/context/workouts';
@@ -39,11 +40,25 @@ export default function RootLayout() {
 }
 
 function RootNavigator() {
-  const { data, isLoading } = usePersonalData();
-  const { isLoading: workoutsLoading } = useWorkouts();
-  const { isLoading: sessionsLoading } = useSessions();
+  const personal = usePersonalData();
+  const workouts = useWorkouts();
+  const sessions = useSessions();
+  const { data } = personal;
 
-  if (isLoading || workoutsLoading || sessionsLoading) return null;
+  if (personal.isLoading || workouts.isLoading || sessions.isLoading) return null;
+
+  // Ohne Fehleransicht würde ein Ladefehler wie „keine persönlichen Daten“ aussehen und den Willkommensscreen zeigen.
+  if (personal.error || workouts.error || sessions.error) {
+    return (
+      <ConnectionError
+        onRetry={() => {
+          if (personal.error) personal.reload();
+          if (workouts.error) workouts.reload();
+          if (sessions.error) sessions.reload();
+        }}
+      />
+    );
+  }
 
   return (
     <Stack screenOptions={{ headerBackButtonDisplayMode: 'minimal' }}>

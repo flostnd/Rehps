@@ -27,9 +27,9 @@ export default function ProfileScreen() {
   ];
 
   const confirmClear = () => {
-    Alert.alert('Daten löschen?', 'Deine gespeicherten Angaben werden von diesem Gerät entfernt.', [
+    Alert.alert('Daten löschen?', 'Deine gespeicherten Angaben werden gelöscht.', [
       { text: 'Abbrechen', style: 'cancel' },
-      { text: 'Löschen', style: 'destructive', onPress: () => void clear() },
+      { text: 'Löschen', style: 'destructive', onPress: () => void clear().catch(() => Alert.alert('Löschen fehlgeschlagen', 'Bitte versuche es erneut.')) },
     ]);
   };
 

@@ -1,6 +1,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
 import { NotFoundError, type WorkoutRepository } from '@/data/repositories/types';
+import { withWorkoutExerciseIds } from '@/data/repositories/materialize';
 import { seedWorkouts } from '@/data/seed';
 import type { Workout, WorkoutInput } from '@/types/fitness';
 import { newId } from '@/utils/id';
@@ -13,12 +14,7 @@ function materialize(input: WorkoutInput, meta: Pick<Workout, 'id' | 'createdAt'
     name: input.name,
     description: input.description,
     durationMin: input.durationMin,
-    exercises: input.exercises.map((ex) => ({
-      id: ex.id ?? newId(),
-      name: ex.name,
-      muscleGroup: ex.muscleGroup,
-      sets: ex.sets.map((s) => ({ id: s.id ?? newId(), reps: s.reps, weightKg: s.weightKg })),
-    })),
+    exercises: withWorkoutExerciseIds(input.exercises),
   };
 }
 

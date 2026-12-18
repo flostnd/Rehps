@@ -2,6 +2,7 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import { useRef, useState, type ComponentProps } from 'react';
 import {
   ActivityIndicator,
+  Alert,
   KeyboardAvoidingView,
   Platform,
   Pressable,
@@ -24,7 +25,7 @@ import { toISODate } from '@/utils/date';
 const features: { icon: ComponentProps<typeof Ionicons>['name']; title: string; text: string }[] = [
   { icon: 'barbell-outline', title: 'Workouts', text: 'Wähle Trainingspläne und sieh alle Übungen und Sätze auf einen Blick.' },
   { icon: 'stats-chart-outline', title: 'Fortschritt', text: 'Behalte Trainingszeit, Kalorien und dein Wochenziel im Blick.' },
-  { icon: 'lock-closed-outline', title: 'Nur auf deinem Gerät', text: 'Deine Angaben werden lokal gespeichert und nicht übertragen.' },
+  { icon: 'lock-closed-outline', title: 'Nur für dich', text: 'Deine Angaben werden in deinem Konto gespeichert und sind nur für dich sichtbar.' },
 ];
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -61,6 +62,8 @@ export default function WelcomeScreen() {
     setSaving(true);
     try {
       await save({ name: name.trim(), email: email.trim().toLowerCase(), birthDate: toISODate(birthDate) });
+    } catch {
+      Alert.alert('Speichern fehlgeschlagen', 'Bitte versuche es erneut.');
     } finally {
       setSaving(false);
     }

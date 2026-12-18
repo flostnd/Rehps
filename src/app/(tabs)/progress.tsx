@@ -38,7 +38,7 @@ export default function ProgressScreen() {
             onLongPress={() =>
               Alert.alert('Training löschen?', `„${session.workoutName}“ wird aus dem Verlauf entfernt.`, [
                 { text: 'Abbrechen', style: 'cancel' },
-                { text: 'Löschen', style: 'destructive', onPress: () => void remove(session.id) },
+                { text: 'Löschen', style: 'destructive', onPress: () => void remove(session.id).catch(() => Alert.alert('Löschen fehlgeschlagen', 'Bitte versuche es erneut.')) },
               ])
             }>
             <Card>
