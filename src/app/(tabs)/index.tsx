@@ -4,17 +4,20 @@ import { Card } from '@/components/card';
 import { Screen } from '@/components/screen';
 import { StatTile } from '@/components/stat-tile';
 import { WorkoutCard } from '@/components/workout-card';
+import { usePersonalData } from '@/context/personal-data';
 import { history, profile, workouts } from '@/data/mock';
 import { useThemeColors } from '@/hooks/use-theme-colors';
 import { spacing } from '@/theme/colors';
 
 export default function TodayScreen() {
   const colors = useThemeColors();
+  const { data } = usePersonalData();
+  const firstName = data?.name.split(' ')[0] ?? profile.name;
   const doneThisWeek = history.length;
   const calories = history.reduce((sum, h) => sum + h.calories, 0);
 
   return (
-    <Screen title={`Hallo, ${profile.name}`} subtitle="Bereit für dein nächstes Training?">
+    <Screen title={`Hallo, ${firstName}`} subtitle="Bereit für dein nächstes Training?">
       <View style={styles.row}>
         <StatTile label="Diese Woche" value={`${doneThisWeek}/${profile.weeklyGoal}`} unit="Workouts" />
         <StatTile label="Kalorien" value={calories} unit="kcal" />

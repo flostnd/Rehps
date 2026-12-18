@@ -18,8 +18,12 @@ npm run web
 src/
   app/            Routen (Expo Router)
     (tabs)/       Heute, Workouts, Fortschritt, Profil
+    welcome.tsx   Willkommen + Erfassung von Name, E-Mail, Geburtsdatum (nur ohne gespeicherte Daten erreichbar)
     workout/[id]  Workout-Detail
-  components/     UI-Bausteine (Screen, Card, StatTile, WorkoutCard)
+  components/     UI-Bausteine (Screen, Card, StatTile, WorkoutCard, TextField, DateField)
+  context/        PersonalDataProvider (lädt/speichert persönliche Daten)
+  storage/        AsyncStorage-Zugriff
+  utils/          Datums-Helfer
   data/mock.ts    Beispieldaten
   hooks/          useThemeColors (Light/Dark)
   theme/          Farben, Abstände
@@ -30,5 +34,6 @@ src/
 
 ```bash
 npm run typecheck
+npm run lint
 npx expo-doctor
 ```

@@ -2,6 +2,7 @@ import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useColorScheme } from 'react-native';
 
+import { PersonalDataProvider, usePersonalData } from '@/context/personal-data';
 import { palette } from '@/theme/colors';
 
 export default function RootLayout() {
@@ -23,11 +24,28 @@ export default function RootLayout() {
 
   return (
     <ThemeProvider value={theme}>
-      <StatusBar style="auto" />
-      <Stack screenOptions={{ headerBackButtonDisplayMode: 'minimal' }}>
+      <PersonalDataProvider>
+        <StatusBar style="auto" />
+        <RootNavigator />
+      </PersonalDataProvider>
+    </ThemeProvider>
+  );
+}
+
+function RootNavigator() {
+  const { data, isLoading } = usePersonalData();
+
+  if (isLoading) return null;
+
+  return (
+    <Stack screenOptions={{ headerBackButtonDisplayMode: 'minimal' }}>
+      <Stack.Protected guard={!data}>
+        <Stack.Screen name="welcome" options={{ headerShown: false }} />
+      </Stack.Protected>
+      <Stack.Protected guard={!!data}>
         <Stack.Screen name="(tabs)" options={{ headerShown: false, title: 'Zurück' }} />
         <Stack.Screen name="workout/[id]" options={{ title: 'Workout' }} />
-      </Stack>
-    </ThemeProvider>
+      </Stack.Protected>
+    </Stack>
   );
 }
