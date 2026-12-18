@@ -1,6 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type PropsWithChildren } from 'react';
 
-import { clearPersonalData, loadPersonalData, savePersonalData } from '@/storage/personal-data';
+import { personalDataRepository } from '@/data';
 import type { PersonalData } from '@/types/profile';
 
 interface PersonalDataContextValue {
@@ -17,18 +17,18 @@ export function PersonalDataProvider({ children }: PropsWithChildren) {
   const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
-    loadPersonalData()
+    personalDataRepository
+      .get()
       .then(setData)
       .finally(() => setIsLoading(false));
   }, []);
 
   const save = useCallback(async (next: PersonalData) => {
-    await savePersonalData(next);
-    setData(next);
+    setData(await personalDataRepository.save(next));
   }, []);
 
   const clear = useCallback(async () => {
-    await clearPersonalData();
+    await personalDataRepository.clear();
     setData(null);
   }, []);
 

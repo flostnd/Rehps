@@ -4,6 +4,7 @@ import { Pressable, StyleSheet, Text } from 'react-native';
 import { Card } from '@/components/card';
 import { useThemeColors } from '@/hooks/use-theme-colors';
 import type { Workout } from '@/types/fitness';
+import { pluralize } from '@/utils/format';
 
 export function WorkoutCard({ workout }: { workout: Workout }) {
   const colors = useThemeColors();
@@ -14,7 +15,7 @@ export function WorkoutCard({ workout }: { workout: Workout }) {
         <Card>
           <Text style={[styles.name, { color: colors.text }]}>{workout.name}</Text>
           <Text style={{ color: colors.textMuted }}>
-            {workout.durationMin} min · {workout.exercises.length} Übungen
+            {workout.durationMin} min · {pluralize(workout.exercises.length, 'Übung', 'Übungen')}
           </Text>
         </Card>
       </Pressable>

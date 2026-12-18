@@ -1,5 +1,6 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { Tabs } from 'expo-router';
+import { router, Tabs } from 'expo-router';
+import { Pressable } from 'react-native';
 import type { ComponentProps } from 'react';
 
 import { useThemeColors } from '@/hooks/use-theme-colors';
@@ -32,6 +33,19 @@ export default function TabLayout() {
           options={{
             title: tab.title,
             tabBarIcon: ({ color, size }) => <Ionicons name={tab.icon} color={color as string} size={size} />,
+            headerRight:
+              tab.name === 'workouts'
+                ? () => (
+                    <Pressable
+                      onPress={() => router.push('/workout-editor')}
+                      hitSlop={8}
+                      accessibilityRole="button"
+                      accessibilityLabel="Neues Workout"
+                      style={{ paddingHorizontal: 16 }}>
+                      <Ionicons name="add" size={28} color={colors.primary} />
+                    </Pressable>
+                  )
+                : undefined,
           }}
         />
       ))}

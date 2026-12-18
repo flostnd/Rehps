@@ -3,6 +3,8 @@ import { StatusBar } from 'expo-status-bar';
 import { useColorScheme } from 'react-native';
 
 import { PersonalDataProvider, usePersonalData } from '@/context/personal-data';
+import { SessionsProvider, useSessions } from '@/context/sessions';
+import { useWorkouts, WorkoutsProvider } from '@/context/workouts';
 import { palette } from '@/theme/colors';
 
 export default function RootLayout() {
@@ -25,8 +27,12 @@ export default function RootLayout() {
   return (
     <ThemeProvider value={theme}>
       <PersonalDataProvider>
-        <StatusBar style="auto" />
-        <RootNavigator />
+        <WorkoutsProvider>
+          <SessionsProvider>
+            <StatusBar style="auto" />
+            <RootNavigator />
+          </SessionsProvider>
+        </WorkoutsProvider>
       </PersonalDataProvider>
     </ThemeProvider>
   );
@@ -34,8 +40,10 @@ export default function RootLayout() {
 
 function RootNavigator() {
   const { data, isLoading } = usePersonalData();
+  const { isLoading: workoutsLoading } = useWorkouts();
+  const { isLoading: sessionsLoading } = useSessions();
 
-  if (isLoading) return null;
+  if (isLoading || workoutsLoading || sessionsLoading) return null;
 
   return (
     <Stack screenOptions={{ headerBackButtonDisplayMode: 'minimal' }}>
@@ -45,6 +53,8 @@ function RootNavigator() {
       <Stack.Protected guard={!!data}>
         <Stack.Screen name="(tabs)" options={{ headerShown: false, title: 'Zurück' }} />
         <Stack.Screen name="workout/[id]" options={{ title: 'Workout' }} />
+        <Stack.Screen name="workout-editor" options={{ presentation: 'modal' }} />
+        <Stack.Screen name="workout-session" options={{ presentation: 'fullScreenModal' }} />
       </Stack.Protected>
     </Stack>
   );

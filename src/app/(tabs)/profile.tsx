@@ -3,7 +3,7 @@ import { Alert, Pressable, StyleSheet, Text, View } from 'react-native';
 import { Card } from '@/components/card';
 import { Screen } from '@/components/screen';
 import { usePersonalData } from '@/context/personal-data';
-import { profile } from '@/data/mock';
+import { profile } from '@/data/seed';
 import { useThemeColors } from '@/hooks/use-theme-colors';
 import { radius, spacing } from '@/theme/colors';
 import { ageFrom, formatDate, fromISODate } from '@/utils/date';

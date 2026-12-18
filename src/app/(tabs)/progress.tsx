@@ -1,36 +1,57 @@
-import { StyleSheet, Text, View } from 'react-native';
+import { Alert, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { Card } from '@/components/card';
 import { Screen } from '@/components/screen';
 import { StatTile } from '@/components/stat-tile';
-import { getWorkout, history } from '@/data/mock';
+import { useSessions } from '@/context/sessions';
 import { useThemeColors } from '@/hooks/use-theme-colors';
 import { spacing } from '@/theme/colors';
+import { formatNumber, pluralize } from '@/utils/format';
+import { sessionSetCount, sessionVolumeKg } from '@/utils/session';
 
 const dateFormat = new Intl.DateTimeFormat('de-AT', { weekday: 'short', day: '2-digit', month: '2-digit' });
 
 export default function ProgressScreen() {
   const colors = useThemeColors();
-  const totalMinutes = history.reduce((sum, h) => sum + h.durationMin, 0);
+  const { sessions, remove } = useSessions();
+  const totalMinutes = sessions.reduce((sum, s) => sum + s.durationMin, 0);
 
   return (
     <Screen>
       <View style={styles.row}>
-        <StatTile label="Workouts" value={history.length} />
+        <StatTile label="Trainings" value={sessions.length} />
         <StatTile label="Trainingszeit" value={totalMinutes} unit="min" />
       </View>
 
       <Text style={[styles.section, { color: colors.text }]}>Verlauf</Text>
-      {history.map((entry) => (
-        <Card key={entry.id}>
-          <Text style={[styles.name, { color: colors.text }]}>
-            {getWorkout(entry.workoutId)?.name ?? 'Workout'}
-          </Text>
-          <Text style={{ color: colors.textMuted }}>
-            {dateFormat.format(new Date(entry.completedAt))} · {entry.durationMin} min · {entry.calories} kcal
-          </Text>
-        </Card>
-      ))}
+      {sessions.length === 0 ? (
+        <Text style={{ color: colors.textMuted }}>
+          Noch keine Trainings. Starte ein Workout, dann erscheint es hier.
+        </Text>
+      ) : null}
+      {sessions.map((session) => {
+        const volume = sessionVolumeKg(session);
+        return (
+          <Pressable
+            key={session.id}
+            accessibilityHint="Lange drücken, um das Training zu löschen"
+            onLongPress={() =>
+              Alert.alert('Training löschen?', `„${session.workoutName}“ wird aus dem Verlauf entfernt.`, [
+                { text: 'Abbrechen', style: 'cancel' },
+                { text: 'Löschen', style: 'destructive', onPress: () => void remove(session.id) },
+              ])
+            }>
+            <Card>
+              <Text style={[styles.name, { color: colors.text }]}>{session.workoutName}</Text>
+              <Text style={{ color: colors.textMuted }}>
+                {dateFormat.format(new Date(session.finishedAt))} · {session.durationMin} min ·{' '}
+                {pluralize(sessionSetCount(session), 'Satz', 'Sätze')}
+                {volume > 0 ? ` · ${formatNumber(volume)} kg bewegt` : ''}
+              </Text>
+            </Card>
+          </Pressable>
+        );
+      })}
     </Screen>
   );
 }

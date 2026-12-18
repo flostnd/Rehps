@@ -5,22 +5,32 @@ import { Screen } from '@/components/screen';
 import { StatTile } from '@/components/stat-tile';
 import { WorkoutCard } from '@/components/workout-card';
 import { usePersonalData } from '@/context/personal-data';
-import { history, profile, workouts } from '@/data/mock';
+import { useSessions } from '@/context/sessions';
+import { useWorkouts } from '@/context/workouts';
+import { profile } from '@/data/seed';
 import { useThemeColors } from '@/hooks/use-theme-colors';
 import { spacing } from '@/theme/colors';
+import { sessionsThisWeek } from '@/utils/session';
 
 export default function TodayScreen() {
   const colors = useThemeColors();
   const { data } = usePersonalData();
-  const firstName = data?.name.split(' ')[0] ?? profile.name;
-  const doneThisWeek = history.length;
-  const calories = history.reduce((sum, h) => sum + h.calories, 0);
+  const { workouts } = useWorkouts();
+  const { sessions, lastSessionFor } = useSessions();
+  const firstName = data?.name.split(' ')[0] ?? '';
+  const thisWeek = sessionsThisWeek(sessions);
+  const minutesThisWeek = thisWeek.reduce((sum, s) => sum + s.durationMin, 0);
+
+  // Am längsten nicht trainiertes Workout zuerst; nie trainierte vor allen anderen.
+  const recommended = [...workouts].sort(
+    (a, b) => (lastSessionFor(a.id)?.finishedAt ?? '').localeCompare(lastSessionFor(b.id)?.finishedAt ?? ''),
+  )[0];
 
   return (
-    <Screen title={`Hallo, ${firstName}`} subtitle="Bereit für dein nächstes Training?">
+    <Screen title={firstName ? `Hallo, ${firstName}` : 'Hallo!'} subtitle="Bereit für dein nächstes Training?">
       <View style={styles.row}>
-        <StatTile label="Diese Woche" value={`${doneThisWeek}/${profile.weeklyGoal}`} unit="Workouts" />
-        <StatTile label="Kalorien" value={calories} unit="kcal" />
+        <StatTile label="Diese Woche" value={`${thisWeek.length}/${profile.weeklyGoal}`} unit="Trainings" />
+        <StatTile label="Trainingszeit" value={minutesThisWeek} unit="min" />
       </View>
 
       <Card>
@@ -31,7 +41,7 @@ export default function TodayScreen() {
               styles.fill,
               {
                 backgroundColor: colors.primary,
-                width: `${Math.min(100, (doneThisWeek / profile.weeklyGoal) * 100)}%`,
+                width: `${Math.min(100, (thisWeek.length / profile.weeklyGoal) * 100)}%`,
               },
             ]}
           />
@@ -39,7 +49,11 @@ export default function TodayScreen() {
       </Card>
 
       <Text style={[styles.section, { color: colors.text }]}>Empfohlen</Text>
-      <WorkoutCard workout={workouts[0]} />
+      {recommended ? (
+        <WorkoutCard workout={recommended} />
+      ) : (
+        <Text style={{ color: colors.textMuted }}>Lege im Tab „Workouts“ dein erstes Workout an.</Text>
+      )}
     </Screen>
   );
 }
